@@ -2,6 +2,10 @@
 
 Site em Next.js + Tailwind, no estilo de portal imobiliário.
 
+**Demonstração no ar:** https://marc0sx.github.io/helena-vasconcellos-imoveis/
+
+A cada push na branch `main`, o GitHub Actions gera o site estático e publica no GitHub Pages (`.github/workflows/pages.yml`).
+
 ## Rodar no computador
 
 ```

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import CardImovel from "@/components/CardImovel";
 import { useFavoritos } from "@/components/Favoritos";
@@ -9,7 +10,9 @@ import { linkWhatsApp } from "@/config/site";
 
 const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export default function Resultados({ filtros }: { filtros: Record<string, string> }) {
+export default function Resultados() {
+  const params = useSearchParams();
+  const filtros: Record<string, string> = Object.fromEntries(params.entries());
   const { favoritos } = useFavoritos();
   const chave = JSON.stringify(filtros);
   useEffect(() => {
