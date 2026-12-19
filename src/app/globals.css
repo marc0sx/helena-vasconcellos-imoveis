@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/*
+  CORES DA MARCA — troque aqui para mudar o site inteiro.
+  brand      = cor principal (faixa do topo, botões, links)
+  brand-dark = versão mais escura (hover)
+  brand-soft = fundo claro de blocos
+  gold       = cor de destaque (frase manuscrita, detalhes)
+*/
+@theme {
+  --color-brand: #0f4c5c;
+  --color-brand-dark: #0a3640;
+  --color-brand-soft: #eaf2f3;
+  --color-gold: #c9a45c;
+  --color-gold-soft: #f6efe1;
+  --color-ink: #1e2b31;
+  --color-muted: #5e6e75;
+  --color-line: #e3e8ea;
+
+  --font-sans: var(--font-outfit), system-ui, sans-serif;
+  --font-script: var(--font-dancing), cursive;
+
+  /* Zoom lento das fotos do banner */
+  --animate-kenburns: kenburns 9s ease-out forwards;
+  @keyframes kenburns {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.12);
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--color-ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Esconde a barra de rolagem dos carrosséis sem perder a rolagem */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
