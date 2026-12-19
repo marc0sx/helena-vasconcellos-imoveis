@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { otimizavel } from "@/lib/drive";
 import { useEffect, useState } from "react";
 import { useDados } from "./Dados";
 
@@ -55,8 +56,7 @@ export default function HeroFotos() {
             className={`absolute inset-0 transition-opacity duration-[1600ms] ease-in-out ${visivel ? "z-[1] opacity-100" : "z-0 opacity-0"}`}
             aria-hidden={!visivel}
           >
-            <Image
-              src={f.src}
+            <Image unoptimized={!otimizavel(f.src)} src={f.src}
               alt={f.alt}
               fill
               priority={i === 0}

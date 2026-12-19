@@ -36,3 +36,40 @@ export const corStatus: Record<StatusLead, string> = {
   "em-atendimento": "bg-brand-soft text-brand",
   concluido: "bg-[#eef1f2] text-muted",
 };
+
+// Botão de ligar/desligar (ex.: mostrar o imóvel no site)
+export function Interruptor({
+  ligado,
+  onChange,
+  rotuloLigado,
+  rotuloDesligado,
+  descricao,
+}: {
+  ligado: boolean;
+  onChange: (ligado: boolean) => void;
+  rotuloLigado: string;
+  rotuloDesligado: string;
+  descricao?: string; // nome lido por leitores de tela, ex.: "Mostrar Residencial X no site"
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={ligado}
+      aria-label={descricao}
+      onClick={() => onChange(!ligado)}
+      className="group inline-flex items-center gap-2.5 rounded-full text-sm font-semibold text-ink outline-none"
+    >
+      <span
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2 ${
+          ligado ? "bg-brand" : "bg-[#cfd8db]"
+        }`}
+      >
+        <span
+          className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${ligado ? "translate-x-5" : ""}`}
+        />
+      </span>
+      <span className={`min-w-[4.5rem] text-left ${ligado ? "text-brand" : "text-muted"}`}>{ligado ? rotuloLigado : rotuloDesligado}</span>
+    </button>
+  );
+}

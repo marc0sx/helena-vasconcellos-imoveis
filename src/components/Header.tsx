@@ -37,7 +37,7 @@ export default function Header() {
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-6">
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="flex min-w-0 items-center gap-2 min-[360px]:gap-3 sm:gap-5">
             <button
               type="button"
               onClick={() => setAberto(true)}
@@ -46,16 +46,16 @@ export default function Header() {
             >
               <Menu className="h-6 w-6" />
             </button>
-            <Link href="/" aria-label={`${site.nome} - página inicial`}>
+            <Link href="/" aria-label={`${site.nome} - página inicial`} className="min-w-0">
               <Logo />
             </Link>
           </div>
 
-          <nav className="flex items-center gap-1 sm:gap-2">
+          <nav className="flex shrink-0 items-center sm:gap-2">
             <Link
               href="/imoveis?favoritos=1"
               aria-label="Meus imóveis favoritos"
-              className="relative rounded-full p-2 text-brand transition hover:bg-brand-soft"
+              className="relative rounded-full p-1.5 text-brand transition hover:bg-brand-soft min-[360px]:p-2"
             >
               <Heart className="h-6 w-6" />
               <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold text-white">
@@ -67,7 +67,7 @@ export default function Header() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Fale comigo"
-              className="rounded-full p-2 text-brand transition hover:bg-brand-soft"
+              className="hidden rounded-full p-2 text-brand transition hover:bg-brand-soft min-[360px]:block"
             >
               <Headset className="h-6 w-6" />
             </a>

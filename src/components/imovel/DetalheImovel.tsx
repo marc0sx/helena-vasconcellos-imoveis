@@ -28,8 +28,9 @@ import SecaoImoveis from "../SecaoImoveis";
 import { useDados } from "../Dados";
 import { WhatsApp } from "../IconesSociais";
 import { detalhar, linkImovel, semelhantes, textoEstagio } from "@/data/detalhes";
-import { faixa, type Proximidade } from "@/data/imoveis";
+import { ehUnico, faixa, rotuloPreco, type Proximidade } from "@/data/imoveis";
 import { linkWhatsApp } from "@/config/site";
+import { embedYoutube } from "@/lib/youtube";
 
 const iconeCategoria: Record<Proximidade["categoria"], LucideIcon> = {
   Gastronomia: UtensilsCrossed,
@@ -60,9 +61,12 @@ export default function DetalheImovel({ codigo }: { codigo: string }) {
   if (!base || base.ativo === false) return <Indisponivel carregando={!carregado} />;
   const i = detalhar(base);
 
-  const enderecoCompleto = `${i.endereco} - ${i.bairro}, ${i.cidade}`;
-  const linkMapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoCompleto)}`;
-  const mapaEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(enderecoCompleto)}&z=15&output=embed`;
+  const enderecoCompleto = [i.endereco, `${i.bairro}, ${i.cidade}`, i.estado].filter(Boolean).join(" - ");
+  // Se a corretora ajustou o ponto no painel, o mapa usa as coordenadas; senão, o endereço
+  const busca = i.mapa ? `${i.mapa.lat},${i.mapa.lng}` : enderecoCompleto;
+  const linkMapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(busca)}`;
+  const mapaEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(busca)}&z=${i.mapa ? 16 : 15}&output=embed`;
+  const unico = ehUnico(i);
   const finalidadeTexto = i.finalidade === "aluguel" ? "para alugar" : "à venda";
 
   const ficha: { icone: LucideIcon; rotulo: string; valor: string }[] = [
@@ -78,6 +82,7 @@ export default function DetalheImovel({ codigo }: { codigo: string }) {
     nome: i.nome,
     codigo: i.codigo,
     finalidade: i.finalidade,
+    rotuloPreco: rotuloPreco(i),
     preco: i.preco,
     condominio: i.condominio,
     iptu: i.iptu,
@@ -90,9 +95,9 @@ export default function DetalheImovel({ codigo }: { codigo: string }) {
 
   return (
     <div className="pb-24 lg:pb-0">
-      <Galeria fotos={i.fotos} nome={i.nome} linkMapa={linkMapa} />
+      <Galeria fotos={i.fotos} nome={i.nome} linkMapa={linkMapa} temVideo={!!i.video} />
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-4 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* Coluna principal */}
         <div className="min-w-0">
           <div className="flex items-start justify-between gap-4">
@@ -148,6 +153,22 @@ export default function DetalheImovel({ codigo }: { codigo: string }) {
             </Expansivel>
           </section>
 
+          {i.video && (
+            <section id="video" className="mt-10 scroll-mt-24 border-t border-line pt-10">
+              <Titulo>Vídeo</Titulo>
+              <div className="aspect-video overflow-hidden rounded-xl bg-ink">
+                <iframe
+                  src={embedYoutube(i.video)}
+                  title={`Vídeo - ${i.nome}`}
+                  className="h-full w-full"
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                />
+              </div>
+            </section>
+          )}
+
           <section className="mt-10 border-t border-line pt-10">
             <Titulo>{i.tipo.startsWith("Casa") ? "Características do imóvel" : "Instalações do condomínio"}</Titulo>
             <Expansivel alturaFechada={i.lazer.length > 8 ? 130 : 600}>
@@ -164,7 +185,7 @@ export default function DetalheImovel({ codigo }: { codigo: string }) {
             </Expansivel>
           </section>
 
-          {i.unidades.length > 0 && (
+          {!unico && i.unidades.length > 0 && (
             <section className="mt-10 border-t border-line pt-10">
               <Titulo>Tipos de unidades</Titulo>
               <ul className="space-y-3">
@@ -231,7 +252,7 @@ export default function DetalheImovel({ codigo }: { codigo: string }) {
 
           <section className="mt-10 border-t border-line pt-10">
             <Titulo>Nas proximidades do imóvel</Titulo>
-            <div className="grid gap-8 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
               {i.proximidades.map((p) => {
                 const Icone = iconeCategoria[p.categoria];
                 return (
@@ -277,7 +298,7 @@ export default function DetalheImovel({ codigo }: { codigo: string }) {
       {/* Continue procurando */}
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
         <h2 className="mb-6 text-xl font-semibold tracking-tight text-ink">Continue procurando</h2>
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <ListaLinks titulo="Bairros próximos" links={outrosBairros.map((b) => ({ rotulo: `Imóveis em ${b}`, href: q({ finalidade: i.finalidade, q: b }) }))} />
           <ListaLinks
             titulo="Lançamentos"
@@ -326,7 +347,7 @@ export default function DetalheImovel({ codigo }: { codigo: string }) {
         <div className="min-w-0 flex-1">
           {i.preco != null ? (
             <>
-              <p className="text-[11px] text-muted">{i.finalidade === "aluguel" ? "Aluguel" : "A partir de"}</p>
+              <p className="text-[11px] text-muted">{rotuloPreco(i)}</p>
               <p className="truncate text-base font-semibold text-brand">
                 {reais(i.preco)}
                 {i.finalidade === "aluguel" && <span className="text-xs font-normal text-muted">/mês</span>}

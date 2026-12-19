@@ -22,8 +22,11 @@ export type Imovel = {
   endereco: string;
   bairro: string;
   cidade: string;
+  estado?: string; // sigla (SP, PB…). Imóveis antigos sem estado são de SP
   imagem: string; // foto de capa
   ativo?: boolean; // false = oculto do site (ex.: vendido). Padrão: publicado
+  video?: string; // código do vídeo no YouTube
+  mapa?: { lat: number; lng: number } | null; // ponto ajustado no painel; sem ele, o mapa usa o endereço
 
   // Detalhes da página do imóvel. São opcionais: o que ficar vazio
   // é preenchido com textos e listas padrão (ver src/data/detalhes.ts).
@@ -182,10 +185,31 @@ export const nomeSecao: Record<Secao, string> = {
 
 export const tiposImovel: Imovel["tipo"][] = ["Apartamento", "Casa", "Casa em condomínio", "Cobertura", "Studio"];
 
+// Casas e imóveis para alugar são uma unidade só: têm medidas e preço exatos.
+// Apartamentos, coberturas e studios à venda costumam ser empreendimentos
+// com várias plantas, então usam faixas ("2 a 3 dorms") e "A partir de".
+// Um apartamento pronto com medidas exatas (ex.: revenda) também é uma unidade só.
+type BaseUnico = Pick<Imovel, "tipo" | "finalidade"> & Partial<Pick<Imovel, "estagio" | "areaMin" | "areaMax" | "dormitoriosMin" | "dormitoriosMax">>;
+
+export function unicoPeloTipo(i: Pick<Imovel, "tipo" | "finalidade">) {
+  return i.finalidade === "aluguel" || i.tipo === "Casa" || i.tipo === "Casa em condomínio";
+}
+
+export function ehUnico(i: BaseUnico) {
+  const medidasExatas = i.estagio === "pronto" && i.areaMin === i.areaMax && i.dormitoriosMin === i.dormitoriosMax;
+  return unicoPeloTipo(i) || medidasExatas;
+}
+
+export function rotuloPreco(i: BaseUnico) {
+  if (i.finalidade === "aluguel") return "Aluguel";
+  return ehUnico(i) ? "Valor de venda" : "A partir de";
+}
+
 export function formatarPreco(i: Imovel) {
   if (i.preco == null) return null;
   const valor = i.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-  return i.finalidade === "aluguel" ? `${valor}/mês` : `A partir de ${valor}`;
+  if (i.finalidade === "aluguel") return `${valor}/mês`;
+  return ehUnico(i) ? valor : `A partir de ${valor}`;
 }
 
 export function faixa(min: number, max: number, sufixo = "") {

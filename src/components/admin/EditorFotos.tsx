@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Link2, Loader2, Star, Upload, X } from "lucide-react";
 import { prepararFoto } from "@/lib/fotos";
+import { chaveGoogle, fotoDrive, idArquivoDrive, idPastaDrive, listarFotosDaPasta } from "@/lib/drive";
 import { botaoSecundario, campo } from "./ui";
 
 type Props = {
@@ -34,14 +35,48 @@ export default function EditorFotos({ fotos, onChange, rotuloPrimeira = "Capa" }
     if (entrada.current) entrada.current.value = "";
   }
 
-  function adicionarLink() {
+  const [aviso, setAviso] = useState("");
+
+  async function adicionarLink() {
     const url = link.trim();
+    setErro("");
+    setAviso("");
     if (!/^https?:\/\//.test(url)) {
-      setErro("Cole um link de imagem começando com http:// ou https://");
+      setErro("Cole um link começando com http:// ou https://");
       return;
     }
-    setErro("");
-    onChange([...fotos, url]);
+
+    // Pasta do Google Drive: puxa todas as fotos de uma vez
+    const pasta = idPastaDrive(url);
+    if (pasta) {
+      if (!chaveGoogle) {
+        setErro(
+          "Importar a pasta inteira ainda não está ativado nesta demonstração (falta configurar a chave do Google). Por enquanto, envie as fotos ou cole o link de cada foto do Drive.",
+        );
+        return;
+      }
+      setProcessando(1);
+      try {
+        const doDrive = await listarFotosDaPasta(pasta);
+        if (doDrive.length === 0) {
+          setErro("Não encontrei fotos nessa pasta. Confira se ela está compartilhada como “Qualquer pessoa com o link”.");
+        } else {
+          const novas = doDrive.filter((f) => !fotos.includes(f));
+          onChange([...fotos, ...novas]);
+          setAviso(`${novas.length} ${novas.length === 1 ? "foto importada" : "fotos importadas"} do Google Drive.`);
+          setLink("");
+        }
+      } catch {
+        setErro("Não consegui abrir a pasta. Confira se ela está compartilhada como “Qualquer pessoa com o link”.");
+      } finally {
+        setProcessando(0);
+      }
+      return;
+    }
+
+    // Foto do Google Drive: troca pelo endereço que mostra a imagem
+    const arquivo = idArquivoDrive(url);
+    onChange([...fotos, arquivo ? fotoDrive(arquivo) : url]);
     setLink("");
   }
 
@@ -106,16 +141,20 @@ export default function EditorFotos({ fotos, onChange, rotuloPrimeira = "Capa" }
           value={link}
           onChange={(e) => setLink(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), adicionarLink())}
-          placeholder="Ou cole o link de uma foto"
+          placeholder="Ou cole o link de uma foto ou de uma pasta do Google Drive"
           className={campo}
-          aria-label="Link da foto"
+          aria-label="Link da foto ou pasta"
         />
         <button type="button" onClick={adicionarLink} className={`${botaoSecundario} shrink-0`}>
           <Link2 className="h-4 w-4" /> Adicionar
         </button>
       </div>
       {erro && <p className="mt-2 text-sm text-red-600">{erro}</p>}
-      <p className="mt-2 text-[12px] text-muted">Arraste não é preciso: use as setas para ordenar e a estrela para escolher a {rotuloPrimeira.toLowerCase()}.</p>
+      {aviso && <p className="mt-2 text-sm text-brand">{aviso}</p>}
+      <p className="mt-2 text-[12px] text-muted">
+        Use as setas para ordenar e a estrela para escolher a {rotuloPrimeira.toLowerCase()}. Fotos do Google Drive precisam estar compartilhadas como “Qualquer
+        pessoa com o link”.
+      </p>
     </div>
   );
 }

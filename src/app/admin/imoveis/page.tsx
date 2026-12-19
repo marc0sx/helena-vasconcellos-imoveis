@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ExternalLink, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useDados } from "@/components/Dados";
-import { Cartao, TituloPagina, botaoPrimario, campo } from "@/components/admin/ui";
+import { Cartao, Interruptor, TituloPagina, botaoPrimario, campo } from "@/components/admin/ui";
 import { formatarPreco, nomeSecao, type Imovel } from "@/data/imoveis";
 import { linkImovel } from "@/data/detalhes";
 
@@ -40,7 +40,7 @@ export default function ListaImoveis() {
         </Link>
       </TituloPagina>
 
-      <Cartao className="mb-4 grid gap-3 p-4 sm:grid-cols-[1fr_180px_180px]">
+      <Cartao className="mb-4 grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1fr_180px_180px]">
         <label className="relative">
           <span className="sr-only">Buscar</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -77,11 +77,7 @@ export default function ListaImoveis() {
                   </p>
                 </div>
 
-                <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-ink">
-                  <input type="checkbox" checked={publicado} onChange={() => alternar(i)} className="peer sr-only" />
-                  <span className="relative h-6 w-11 rounded-full bg-[#cfd8db] transition peer-checked:bg-brand after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" />
-                  <span className="w-12">{publicado ? "No site" : "Oculto"}</span>
-                </label>
+                <Interruptor ligado={publicado} onChange={() => alternar(i)} rotuloLigado="No site" rotuloDesligado="Oculto" descricao={`Mostrar ${i.nome} no site`} />
 
                 <div className="flex gap-1">
                   <Link href={`/admin/imoveis/editar?c=${i.codigo}`} className="rounded-lg p-2 text-brand hover:bg-brand-soft" aria-label={`Editar ${i.nome}`} title="Editar">

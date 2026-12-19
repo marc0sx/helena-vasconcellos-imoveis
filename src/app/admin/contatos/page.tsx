@@ -98,12 +98,12 @@ function CartaoLead({ lead: l, onMudar, onExcluir }: { lead: Lead; onMudar: (m: 
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <select
             value={l.status}
             onChange={(e) => onMudar({ status: e.target.value as StatusLead })}
             aria-label={`Situação do contato de ${l.nome}`}
-            className={`rounded-full border-0 py-1.5 pl-3 pr-8 text-[13px] font-semibold ${corStatus[l.status]}`}
+            className={`rounded-full border-0 py-1.5 pl-3 pr-8 text-base font-semibold sm:text-[13px] ${corStatus[l.status]}`}
           >
             {(Object.keys(nomeStatus) as StatusLead[]).map((s) => (
               <option key={s} value={s}>
@@ -120,7 +120,7 @@ function CartaoLead({ lead: l, onMudar, onExcluir }: { lead: Lead; onMudar: (m: 
           >
             <WhatsApp className="h-4 w-4" /> Responder
           </a>
-          <button type="button" onClick={onExcluir} className="rounded-lg p-2 text-red-600 hover:bg-red-50" aria-label={`Excluir contato de ${l.nome}`}>
+          <button type="button" onClick={onExcluir} className="ml-auto rounded-lg p-2 text-red-600 hover:bg-red-50 sm:ml-0" aria-label={`Excluir contato de ${l.nome}`}>
             <Trash2 className="h-5 w-5" />
           </button>
         </div>

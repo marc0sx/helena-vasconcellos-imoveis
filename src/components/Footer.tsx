@@ -59,7 +59,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-12 pt-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.1fr]">
+      <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 pb-12 pt-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.1fr]">
         <div>
           <Logo empilhado />
           <p className="mt-5 max-w-xs text-[13.5px] leading-relaxed text-muted">

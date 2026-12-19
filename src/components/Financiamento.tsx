@@ -23,7 +23,7 @@ export default function Financiamento() {
           <rect x="0" y="100" width="100" height="100" fill="var(--color-gold)" opacity="0.25" />
         </svg>
 
-        <div className="relative grid items-center gap-10 md:grid-cols-2">
+        <div className="relative grid grid-cols-1 items-center gap-10 md:grid-cols-2">
           <div>
             <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-brand">
               <span className="h-0.5 w-6 bg-gold" /> Financiamento com {site.nome.split(" ")[0]}

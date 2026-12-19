@@ -25,7 +25,24 @@ Abra http://localhost:3000
 | Frase e foto do banner principal | `src/components/Hero.tsx` |
 | Bairros dos links rápidos | `src/components/Regioes.tsx` |
 
+## Painel da corretora (demonstração)
+
+Em `/admin` (abre direto, sem login, por ser demonstração).
+Nesta fase não há banco de dados: imóveis, contatos e banner ficam salvos **no navegador** (`src/components/Dados.tsx`),
+por isso cada navegador tem a sua cópia. O botão "Restaurar demonstração" volta tudo ao início.
+
+### Importar uma pasta inteira do Google Drive (opcional)
+
+Links de **uma foto** do Drive já funcionam. Para colar o link de uma **pasta** e puxar todas as fotos:
+
+1. No [Google Cloud](https://console.cloud.google.com/), crie um projeto, ative a **Google Drive API** e crie uma **chave de API**.
+2. Restrinja a chave: só a Google Drive API e só o endereço do site (ex.: `https://marc0sx.github.io/*` e `http://localhost:3000/*`).
+3. No computador: crie o arquivo `.env.local` com `NEXT_PUBLIC_GOOGLE_API_KEY=sua-chave`.
+4. No GitHub: Settings → Secrets and variables → Actions → **Variables** → `GOOGLE_API_KEY` = sua chave.
+
+A pasta e as fotos precisam estar compartilhadas como "Qualquer pessoa com o link".
+
 ## Próxima etapa
 
-Painel administrativo com banco de dados para cadastrar imóveis, fotos e artigos.
+Banco de dados (Supabase) no lugar do armazenamento no navegador, se o projeto seguir.
 O formato `Imovel` em `src/data/imoveis.ts` já é o mesmo que a tabela do banco vai ter.

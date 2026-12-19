@@ -94,7 +94,7 @@ export default function Busca() {
           )}
 
           {filtrosAbertos && !porCodigo && (
-            <div className="mt-5 grid gap-5 border-t border-line pt-5 md:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-5 border-t border-line pt-5 md:grid-cols-2">
               <Faixa titulo="Valor (R$)" min={valorMin} max={valorMax} onMin={setValorMin} onMax={setValorMax} rotMin="Mínimo" rotMax="Máximo" />
               <Faixa titulo="Área do imóvel (m²)" min={areaMin} max={areaMax} onMin={setAreaMin} onMax={setAreaMax} rotMin="Mínima" rotMax="Máxima" />
               <Chips titulo="Dormitórios" valor={dorms} onChange={setDorms} />

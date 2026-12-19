@@ -6,8 +6,11 @@ import { useState } from "react";
 import { ArrowLeft, Plus, Save, Trash2 } from "lucide-react";
 import { useDados } from "../Dados";
 import EditorFotos from "./EditorFotos";
-import { Cartao, TituloPagina, botaoPrimario, botaoSecundario, campo, rotulo } from "./ui";
-import { nomeEstagio, nomeSecao, tiposImovel, type Estagio, type Imovel, type Secao, type Unidade } from "@/data/imoveis";
+import MapaLocal from "./MapaLocal";
+import { estados } from "@/lib/estados";
+import { embedYoutube, idYoutube, linkYoutube } from "@/lib/youtube";
+import { Cartao, Interruptor, TituloPagina, botaoPrimario, botaoSecundario, campo, rotulo } from "./ui";
+import { nomeEstagio, nomeSecao, tiposImovel, unicoPeloTipo, type Estagio, type Imovel, type Secao, type Unidade } from "@/data/imoveis";
 import { lazerApartamento, lazerCasa } from "@/data/detalhes";
 
 // O formulário trabalha com textos (campos de digitar) e converte ao salvar
@@ -25,6 +28,7 @@ type Form = {
   endereco: string;
   bairro: string;
   cidade: string;
+  estado: string;
   areaMin: string;
   areaMax: string;
   dormitoriosMin: string;
@@ -38,6 +42,8 @@ type Form = {
   fotos: string[];
   lazer: string[];
   unidades: Unidade[];
+  mapa: Imovel["mapa"];
+  video: string; // link colado (o código é extraído ao salvar)
 };
 
 const txt = (n: number | null | undefined) => (n == null ? "" : String(n));
@@ -49,7 +55,7 @@ const num = (s: string) => {
 function paraForm(i?: Imovel): Form {
   return {
     nome: i?.nome ?? "",
-    tipo: i?.tipo ?? "Apartamento",
+    tipo: i?.tipo ?? "Casa", // a maioria dos cadastros é de casas
     finalidade: i?.finalidade ?? "venda",
     estagio: i?.estagio ?? "pronto",
     secao: i?.secao ?? "",
@@ -60,7 +66,8 @@ function paraForm(i?: Imovel): Form {
     previsaoEntrega: i?.previsaoEntrega ?? "",
     endereco: i?.endereco ?? "",
     bairro: i?.bairro ?? "",
-    cidade: i?.cidade ?? "São Paulo",
+    cidade: i?.cidade ?? "",
+    estado: i?.estado ?? (i ? "SP" : ""),
     areaMin: txt(i?.areaMin),
     areaMax: txt(i?.areaMax),
     dormitoriosMin: txt(i?.dormitoriosMin),
@@ -74,6 +81,8 @@ function paraForm(i?: Imovel): Form {
     fotos: i ? [i.imagem, ...(i.fotos ?? []).filter((f) => f !== i.imagem)] : [],
     lazer: i?.lazer ?? [],
     unidades: i?.unidades ?? [],
+    mapa: i?.mapa ?? null,
+    video: i?.video ? linkYoutube(i.video) : "",
   };
 }
 
@@ -89,7 +98,10 @@ export default function FormImovel({ original }: { original?: Imovel }) {
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
       setF((x) => ({ ...x, [campo]: e.target.value }));
 
-  const sugestoesLazer = [...new Set([...(f.tipo === "Casa" ? lazerCasa : lazerApartamento), ...f.lazer])];
+  // Casa, ou imóvel para alugar: medidas e preço exatos, sem plantas
+  const unico = unicoPeloTipo(f);
+  const listaBase = f.tipo === "Casa" ? lazerCasa : f.tipo === "Casa em condomínio" ? [...lazerCasa, ...lazerApartamento] : lazerApartamento;
+  const sugestoesLazer = [...new Set([...listaBase, ...f.lazer])];
 
   function alternarLazer(item: string) {
     setF((x) => ({ ...x, lazer: x.lazer.includes(item) ? x.lazer.filter((l) => l !== item) : [...x.lazer, item] }));
@@ -111,10 +123,12 @@ export default function FormImovel({ original }: { original?: Imovel }) {
     e.preventDefault();
     const problemas: string[] = [];
     if (!f.nome.trim()) problemas.push("Dê um nome ao imóvel.");
-    if (!f.bairro.trim() || !f.cidade.trim()) problemas.push("Preencha bairro e cidade.");
+    if (!f.endereco.trim()) problemas.push("Preencha o endereço.");
+    if (!f.bairro.trim() || !f.cidade.trim() || !f.estado) problemas.push("Preencha bairro, cidade e estado.");
     if (num(f.areaMin) == null) problemas.push("Informe a área.");
     if (num(f.dormitoriosMin) == null) problemas.push("Informe os dormitórios.");
     if (f.fotos.length === 0) problemas.push("Adicione pelo menos uma foto.");
+    if (f.video.trim() && !idYoutube(f.video)) problemas.push("O link do vídeo não é do YouTube. Copie o link do vídeo e cole de novo.");
     setErros(problemas);
     if (problemas.length) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -138,10 +152,13 @@ export default function FormImovel({ original }: { original?: Imovel }) {
       endereco: f.endereco.trim(),
       bairro: f.bairro.trim(),
       cidade: f.cidade.trim(),
+      estado: f.estado || undefined,
       areaMin,
-      areaMax: num(f.areaMax) ?? areaMin,
+      areaMax: unico ? areaMin : (num(f.areaMax) ?? areaMin),
       dormitoriosMin: dormMin,
-      dormitoriosMax: num(f.dormitoriosMax) ?? dormMin,
+      dormitoriosMax: unico ? dormMin : (num(f.dormitoriosMax) ?? dormMin),
+      mapa: f.mapa,
+      video: idYoutube(f.video) ?? undefined,
       vagas: num(f.vagas) ?? 0,
       imagem: f.fotos[0],
       fotos: f.fotos,
@@ -150,11 +167,11 @@ export default function FormImovel({ original }: { original?: Imovel }) {
     const opcionais: Partial<Imovel> = {
       descricao: f.descricao.trim() || undefined,
       suitesMin: num(f.suitesMin) ?? undefined,
-      suitesMax: num(f.suitesMax) ?? num(f.suitesMin) ?? undefined,
+      suitesMax: (unico ? null : num(f.suitesMax)) ?? num(f.suitesMin) ?? undefined,
       banheirosMin: num(f.banheirosMin) ?? undefined,
-      banheirosMax: num(f.banheirosMax) ?? num(f.banheirosMin) ?? undefined,
+      banheirosMax: (unico ? null : num(f.banheirosMax)) ?? num(f.banheirosMin) ?? undefined,
       lazer: f.lazer.length ? f.lazer : undefined,
-      unidades: f.unidades.length ? f.unidades : undefined,
+      unidades: !unico && f.unidades.length ? f.unidades : undefined,
       proximidades: original?.proximidades,
     };
     for (const [k, v] of Object.entries(opcionais)) if (v !== undefined) (imovel as Record<string, unknown>)[k] = v;
@@ -163,7 +180,7 @@ export default function FormImovel({ original }: { original?: Imovel }) {
     router.push("/admin/imoveis");
   }
 
-  const grupo = "grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4";
+  const grupo = "grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4";
   const tituloBloco = "border-b border-line px-5 py-4 font-semibold text-ink";
 
   return (
@@ -172,9 +189,18 @@ export default function FormImovel({ original }: { original?: Imovel }) {
         <ArrowLeft className="h-4 w-4" /> Imóveis
       </Link>
       <TituloPagina titulo={original ? `Editar ${original.codigo}` : "Novo imóvel"} descricao="Campos com * são obrigatórios. O que ficar em branco o site completa com um texto padrão.">
-        <button type="submit" className={botaoPrimario}>
-          <Save className="h-4 w-4" /> Salvar
-        </button>
+        <div className="flex items-center gap-4">
+          <Interruptor
+            ligado={f.ativo}
+            onChange={(ativo) => setF((x) => ({ ...x, ativo }))}
+            rotuloLigado="No site"
+            rotuloDesligado="Oculto"
+            descricao="Mostrar no site"
+          />
+          <button type="submit" className={botaoPrimario}>
+            <Save className="h-4 w-4" /> Salvar
+          </button>
+        </div>
       </TituloPagina>
 
       {erros.length > 0 && (
@@ -249,10 +275,6 @@ export default function FormImovel({ original }: { original?: Imovel }) {
                 </select>
               </div>
             )}
-            <label className="flex items-center gap-2 self-end pb-2.5 text-sm font-medium text-ink">
-              <input type="checkbox" checked={f.ativo} onChange={(e) => setF((x) => ({ ...x, ativo: e.target.checked }))} className="h-4 w-4 accent-[#0f4c5c]" />
-              Mostrar no site
-            </label>
           </div>
         </Cartao>
 
@@ -261,7 +283,7 @@ export default function FormImovel({ original }: { original?: Imovel }) {
           <div className={grupo}>
             <div>
               <label htmlFor="preco" className={rotulo}>
-                {f.finalidade === "aluguel" ? "Aluguel por mês (R$)" : "Preço a partir de (R$)"}
+                {f.finalidade === "aluguel" ? "Aluguel por mês (R$)" : unico ? "Valor de venda (R$)" : "Preço a partir de (R$)"}
               </label>
               <input id="preco" inputMode="numeric" value={f.preco} onChange={set("preco")} className={campo} placeholder="Vazio = sob consulta" />
             </div>
@@ -282,12 +304,12 @@ export default function FormImovel({ original }: { original?: Imovel }) {
 
         <Cartao>
           <h2 className={tituloBloco}>Localização</h2>
-          <div className={grupo}>
-            <div className="sm:col-span-2">
+          <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_110px]">
+            <div className="sm:col-span-2 lg:col-span-1">
               <label htmlFor="endereco" className={rotulo}>
-                Endereço
+                Endereço *
               </label>
-              <input id="endereco" value={f.endereco} onChange={set("endereco")} className={campo} placeholder="Rua e número" />
+              <input id="endereco" value={f.endereco} onChange={set("endereco")} className={campo} placeholder="Ex.: Rua das Flores, 120" />
             </div>
             <div>
               <label htmlFor="bairro" className={rotulo}>
@@ -301,13 +323,57 @@ export default function FormImovel({ original }: { original?: Imovel }) {
               </label>
               <input id="cidade" value={f.cidade} onChange={set("cidade")} className={campo} />
             </div>
+            <div>
+              <label htmlFor="estado" className={rotulo}>
+                Estado *
+              </label>
+              <select id="estado" value={f.estado} onChange={set("estado")} className={campo}>
+                <option value="">UF</option>
+                {Object.keys(estados).map((uf) => (
+                  <option key={uf} value={uf}>
+                    {uf}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="px-5 pb-5">
+            <MapaLocal
+              endereco={f.endereco}
+              bairro={f.bairro}
+              cidade={f.cidade}
+              estado={f.estado}
+              ponto={f.mapa ?? null}
+              onChange={(mapa) => setF((x) => ({ ...x, mapa }))}
+            />
           </div>
         </Cartao>
 
         <Cartao>
           <h2 className={tituloBloco}>Características</h2>
+          {unico ? (
+            <div className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-3 lg:grid-cols-5">
+              {(
+                [
+                  ["areaMin", "Área construída (m²) *"],
+                  ["dormitoriosMin", "Dormitórios *"],
+                  ["suitesMin", "Suítes"],
+                  ["banheirosMin", "Banheiros"],
+                  ["vagas", "Vagas"],
+                ] as const
+              ).map(([campoU, nome]) => (
+                <div key={campoU}>
+                  <label htmlFor={campoU} className={rotulo}>
+                    {nome}
+                  </label>
+                  <input id={campoU} inputMode="numeric" value={f[campoU]} onChange={set(campoU)} className={campo} />
+                </div>
+              ))}
+            </div>
+          ) : (
+          <>
           <p className="px-5 pt-4 text-[13px] text-muted">Em lançamentos com plantas diferentes, use o menor e o maior valor. Num imóvel só, preencha apenas o primeiro.</p>
-          <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
             {(
               [
                 ["Área (m²) *", "areaMin", "areaMax"],
@@ -332,12 +398,35 @@ export default function FormImovel({ original }: { original?: Imovel }) {
               <input id="vagas" inputMode="numeric" value={f.vagas} onChange={set("vagas")} className={campo} />
             </div>
           </div>
+          </>
+          )}
         </Cartao>
 
         <Cartao>
           <h2 className={tituloBloco}>Fotos *</h2>
           <div className="p-5">
             <EditorFotos fotos={f.fotos} onChange={(fotos) => setF((x) => ({ ...x, fotos }))} />
+          </div>
+        </Cartao>
+
+        <Cartao>
+          <h2 className={tituloBloco}>Vídeo do YouTube (opcional)</h2>
+          <div className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-2">
+            <div>
+              <label htmlFor="video" className={rotulo}>
+                Link do vídeo
+              </label>
+              <input id="video" value={f.video} onChange={set("video")} className={campo} placeholder="Ex.: https://youtu.be/..." />
+              <p className="mt-2 text-[12px] text-muted">
+                No YouTube, toque em “Compartilhar” e copie o link. Vale vídeo normal ou Shorts. Ele aparece na página do imóvel, abaixo da descrição.
+              </p>
+              {f.video.trim() && !idYoutube(f.video) && <p className="mt-2 text-sm text-red-600">Esse link não é de um vídeo do YouTube.</p>}
+            </div>
+            {idYoutube(f.video) && (
+              <div className="aspect-video overflow-hidden rounded-lg bg-ink">
+                <iframe src={embedYoutube(idYoutube(f.video)!)} title="Prévia do vídeo" className="h-full w-full" allowFullScreen />
+              </div>
+            )}
           </div>
         </Cartao>
 
@@ -356,7 +445,7 @@ export default function FormImovel({ original }: { original?: Imovel }) {
         </Cartao>
 
         <Cartao>
-          <h2 className={tituloBloco}>{f.tipo === "Casa" ? "Características da casa" : "Instalações do condomínio"}</h2>
+          <h2 className={tituloBloco}>{f.tipo === "Casa" ? "O que a casa tem" : f.tipo === "Casa em condomínio" ? "O que a casa e o condomínio têm" : "Instalações do condomínio"}</h2>
           <div className="p-5">
             <div className="flex flex-wrap gap-2">
               {sugestoesLazer.map((item) => {
@@ -390,7 +479,7 @@ export default function FormImovel({ original }: { original?: Imovel }) {
           </div>
         </Cartao>
 
-        {f.finalidade === "venda" && (
+        {!unico && (
           <Cartao>
             <h2 className={tituloBloco}>Tipos de unidades (plantas)</h2>
             <div className="space-y-3 p-5">

@@ -34,12 +34,19 @@
 
 html {
   scroll-behavior: smooth;
+  /* impede o iPhone de aumentar o texto sozinho ao girar a tela */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   color: var(--color-ink);
   background: #fff;
   -webkit-font-smoothing: antialiased;
+  /* rede de segurança contra rolagem para os lados (clip, e não hidden,
+     para não quebrar o topo fixo "sticky" no Safari) */
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /*

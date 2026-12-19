@@ -29,6 +29,8 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: "true"
+          # Chave do Google para importar pastas do Drive (Settings → Secrets and variables → Actions → Variables)
+          NEXT_PUBLIC_GOOGLE_API_KEY: ${{ vars.GOOGLE_API_KEY }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v5
         with:

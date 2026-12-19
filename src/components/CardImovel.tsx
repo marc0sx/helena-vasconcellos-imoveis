@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { otimizavel } from "@/lib/drive";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { useFavoritos } from "./Favoritos";
@@ -18,8 +19,7 @@ export default function CardImovel({ imovel, className = "" }: { imovel: Imovel;
       className={`group flex flex-col overflow-hidden rounded-xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(15,40,50,0.12)] ${className}`}
     >
       <Link href={link} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] overflow-hidden bg-brand-soft">
-        <Image
-          src={imovel.imagem}
+        <Image unoptimized={!otimizavel(imovel.imagem)} src={imovel.imagem}
           alt=""
           fill
           sizes="(min-width: 1024px) 280px, 260px"

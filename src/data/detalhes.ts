@@ -5,8 +5,11 @@
 
 import { faixa, foto, imoveis, nomeEstagio, type Imovel, type Proximidade, type Unidade } from "./imoveis";
 
-export type ImovelDetalhado = Required<Omit<Imovel, "condominio" | "iptu" | "previsaoEntrega" | "ativo">> & {
+export type ImovelDetalhado = Required<Omit<Imovel, "condominio" | "iptu" | "previsaoEntrega" | "ativo" | "mapa" | "estado" | "video">> & {
   ativo?: boolean;
+  video?: string;
+  estado?: string;
+  mapa?: Imovel["mapa"];
   condominio: number | null;
   iptu: number | null;
   previsaoEntrega: string | null;

@@ -36,7 +36,7 @@ export default function Servicos() {
           <br />
           <strong className="font-semibold">com meus serviços.</strong>
         </h2>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {servicos.map(({ icone: Icone, titulo, texto, msg }) => (
             <a
               key={titulo}

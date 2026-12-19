@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { otimizavel } from "@/lib/drive";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Images, MapPinned, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, MapPinned, PlayCircle, X } from "lucide-react";
 
 const gradeMosaico: Record<number, string> = {
   0: "grid-cols-1",
@@ -20,7 +21,7 @@ function pecaMosaico(total: number, i: number) {
   return "";
 }
 
-export default function Galeria({ fotos, nome, linkMapa }: { fotos: string[]; nome: string; linkMapa: string }) {
+export default function Galeria({ fotos, nome, linkMapa, temVideo = false }: { fotos: string[]; nome: string; linkMapa: string; temVideo?: boolean }) {
   const [aberta, setAberta] = useState<number | null>(null);
   const [atualMobile, setAtualMobile] = useState(0);
   const trilho = useRef<HTMLDivElement>(null);
@@ -57,7 +58,7 @@ export default function Galeria({ fotos, nome, linkMapa }: { fotos: string[]; no
         >
           {fotos.map((f, i) => (
             <button key={f + i} type="button" onClick={() => abrir(i)} className="relative aspect-[4/3] w-full shrink-0 snap-center">
-              <Image src={f} alt={`${nome} - foto ${i + 1}`} fill priority={i === 0} sizes="100vw" className="object-cover" />
+              <Image unoptimized={!otimizavel(f)} src={f} alt={`${nome} - foto ${i + 1}`} fill priority={i === 0} sizes="100vw" className="object-cover" />
             </button>
           ))}
         </div>
@@ -76,8 +77,7 @@ export default function Galeria({ fotos, nome, linkMapa }: { fotos: string[]; no
             className={`group relative overflow-hidden bg-brand-soft ${pecaMosaico(Math.min(fotos.length, 5), i)}`}
             aria-label={`Ver foto ${i + 1} de ${fotos.length}`}
           >
-            <Image
-              src={f}
+            <Image unoptimized={!otimizavel(f)} src={f}
               alt={`${nome} - foto ${i + 1}`}
               fill
               priority={i === 0}
@@ -95,6 +95,11 @@ export default function Galeria({ fotos, nome, linkMapa }: { fotos: string[]; no
         <button type="button" onClick={() => abrir(0)} className={`${botao} border-brand text-brand`}>
           <Images className="h-4 w-4" /> {fotos.length} fotos
         </button>
+        {temVideo && (
+          <a href="#video" className={botao}>
+            <PlayCircle className="h-4 w-4" /> Vídeo
+          </a>
+        )}
         <a href="#localizacao" className={botao}>
           <MapPinned className="h-4 w-4" /> Mapa
         </a>
@@ -116,7 +121,7 @@ export default function Galeria({ fotos, nome, linkMapa }: { fotos: string[]; no
             </button>
           </div>
           <div className="relative flex-1">
-            <Image src={fotos[aberta]} alt={`${nome} - foto ${aberta + 1}`} fill sizes="100vw" className="object-contain" />
+            <Image unoptimized={!otimizavel(fotos[aberta])} src={fotos[aberta]} alt={`${nome} - foto ${aberta + 1}`} fill sizes="100vw" className="object-contain" />
             <button
               type="button"
               onClick={() => mover(-1)}
@@ -143,7 +148,7 @@ export default function Galeria({ fotos, nome, linkMapa }: { fotos: string[]; no
                 aria-label={`Ir para a foto ${i + 1}`}
                 className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-md transition ${i === aberta ? "ring-2 ring-gold" : "opacity-50 hover:opacity-90"}`}
               >
-                <Image src={f} alt="" fill sizes="80px" className="object-cover" />
+                <Image unoptimized={!otimizavel(f)} src={f} alt="" fill sizes="80px" className="object-cover" />
               </button>
             ))}
           </div>

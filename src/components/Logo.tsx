@@ -20,10 +20,10 @@ export default function Logo({ empilhado = false }: { empilhado?: boolean }) {
     );
   }
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="flex min-w-0 items-center gap-2 min-[360px]:gap-2.5">
       <Monograma className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
-      <span className="flex items-center gap-3">
-        <span className="whitespace-nowrap text-[17px] font-semibold leading-tight tracking-tight text-brand sm:text-xl">{site.nome}</span>
+      <span className="flex min-w-0 items-center gap-3">
+        <span className="truncate whitespace-nowrap text-[16px] min-[360px]:text-[17px] font-semibold leading-tight tracking-tight text-brand sm:text-xl">{site.nome}</span>
         <span className="hidden whitespace-nowrap border-l border-line pl-3 text-sm text-muted sm:inline">{site.descricaoCurta}</span>
       </span>
     </span>

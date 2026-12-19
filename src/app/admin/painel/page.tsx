@@ -43,7 +43,7 @@ export default function Painel() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Cartao>
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <h2 className="font-semibold text-ink">Últimos contatos</h2>

@@ -11,6 +11,7 @@ type Props = {
   nome: string;
   codigo: string;
   finalidade: "venda" | "aluguel";
+  rotuloPreco: string;
   preco: number | null;
   condominio: number | null;
   iptu: number | null;
@@ -25,7 +26,7 @@ function mascaraCelular(v: string) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
-export default function Contato({ idBase, nome, codigo, finalidade, preco, condominio, iptu }: Props) {
+export default function Contato({ idBase, nome, codigo, finalidade, rotuloPreco, preco, condominio, iptu }: Props) {
   const [aba, setAba] = useState<"contato" | "visita">("contato");
   const [form, setForm] = useState({ nome: "", email: "", celular: "", data: "", periodo: "Manhã" });
   const [erro, setErro] = useState("");
@@ -85,7 +86,7 @@ export default function Contato({ idBase, nome, codigo, finalidade, preco, condo
       <div className="border-b border-line bg-brand-soft/60 px-5 py-4">
         {preco != null ? (
           <>
-            <p className="text-[13px] text-muted">{finalidade === "aluguel" ? "Aluguel" : "A partir de"}</p>
+            <p className="text-[13px] text-muted">{rotuloPreco}</p>
             <p className="text-2xl font-semibold text-brand">
               {reais(preco)}
               {finalidade === "aluguel" && <span className="text-base font-normal text-muted">/mês</span>}
