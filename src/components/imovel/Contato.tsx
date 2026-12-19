@@ -58,7 +58,10 @@ export default function Contato({ idBase, nome, codigo, finalidade, preco, condo
     window.open(linkWhatsApp(linhas.filter((l) => l !== null).join("\n")), "_blank", "noopener");
   }
 
-  const campo = "w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none transition focus:border-brand";
+  // text-base no celular: com letra menor que 16px o iPhone dá zoom ao tocar no campo.
+  // min-w-0: impede o campo de data de ficar mais largo que a coluna no Safari.
+  const campo =
+    "w-full min-w-0 rounded-lg border border-line bg-white px-3 py-2.5 text-base leading-5 outline-none transition focus:border-brand sm:text-sm";
   const rotulo = "mb-1 block text-[13px] font-medium text-ink";
 
   return (

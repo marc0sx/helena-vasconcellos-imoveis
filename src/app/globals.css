@@ -42,6 +42,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/*
+  Campo de data no Safari do iPhone: com o visual nativo ele ignora a largura
+  da coluna (passa por cima do campo ao lado) e muda de altura quando vazio.
+*/
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.25rem;
+}
+
 /* Esconde a barra de rolagem dos carrosséis sem perder a rolagem */
 .no-scrollbar {
   scrollbar-width: none;

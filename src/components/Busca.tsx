@@ -154,7 +154,8 @@ function Faixa(props: {
   rotMin: string;
   rotMax: string;
 }) {
-  const campo = "w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:border-brand";
+  // text-base no celular: com letra menor que 16px o iPhone dá zoom ao tocar no campo.
+  const campo = "w-full min-w-0 rounded-lg border border-line px-3 py-2.5 text-base leading-5 outline-none focus:border-brand sm:text-sm";
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-semibold text-ink">{props.titulo}</legend>
