@@ -2,21 +2,16 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { useDados } from "./Dados";
 
-// Fotos do banner principal. Troque, tire ou acrescente fotos aqui.
-const fotos = [
-  { id: "1600585154340-be6161a56a0c", alt: "Casa moderna iluminada ao entardecer" },
-  { id: "1613490493576-7fde63acd811", alt: "Casa de alto padrão com piscina" },
-  { id: "1600607687939-ce8a6c25118c", alt: "Sala de estar ampla e iluminada" },
-  { id: "1594484208280-efa00f96fc21", alt: "Condomínio de apartamentos com piscina ao anoitecer" },
-  { id: "1600596542815-ffad4c1539a9", alt: "Casa contemporânea com piscina" },
-];
-
+// As fotos do banner são escolhidas no painel (/admin/banner).
+// As fotos iniciais ficam em src/data/demo.ts (bannerInicial).
 const TEMPO_POR_FOTO = 6000; // em milissegundos
 // Cada foto aproxima a partir de um ponto diferente, para o movimento não ficar repetitivo
 const origens = ["center", "right bottom", "left center", "center top", "right center"];
 
 export default function HeroFotos() {
+  const { banner: fotos } = useDados();
   const [atual, setAtual] = useState(0);
   const [anterior, setAnterior] = useState<number | null>(null);
   const [pausado, setPausado] = useState(false);
@@ -34,14 +29,18 @@ export default function HeroFotos() {
   }
 
   useEffect(() => {
+    if (atual >= fotos.length) setAtual(0);
+  }, [atual, fotos.length]);
+
+  useEffect(() => {
     // Quem pediu ao sistema para reduzir animações vê as fotos paradas
-    if (pausado || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (pausado || fotos.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => {
       setAnterior(atual);
       setAtual((atual + 1) % fotos.length);
     }, TEMPO_POR_FOTO);
     return () => clearTimeout(t);
-  }, [atual, pausado]);
+  }, [atual, pausado, fotos.length]);
 
   return (
     <>
@@ -52,12 +51,12 @@ export default function HeroFotos() {
         const animando = i === atual || i === anterior;
         return (
           <div
-            key={f.id}
+            key={f.src + i}
             className={`absolute inset-0 transition-opacity duration-[1600ms] ease-in-out ${visivel ? "z-[1] opacity-100" : "z-0 opacity-0"}`}
             aria-hidden={!visivel}
           >
             <Image
-              src={`https://images.unsplash.com/photo-${f.id}?auto=format&fit=crop&w=1800&q=80`}
+              src={f.src}
               alt={f.alt}
               fill
               priority={i === 0}
@@ -75,7 +74,7 @@ export default function HeroFotos() {
       <div className="absolute bottom-[84px] right-4 z-10 flex gap-2 md:right-6" {...pausaNoMouse}>
         {fotos.map((f, i) => (
           <button
-            key={f.id}
+            key={f.src + i}
             type="button"
             onClick={() => irPara(i)}
             aria-label={`Mostrar foto ${i + 1}: ${f.alt}`}

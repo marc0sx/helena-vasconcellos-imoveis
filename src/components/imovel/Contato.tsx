@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarDays, ShieldCheck } from "lucide-react";
 import { WhatsApp } from "../IconesSociais";
 import { linkWhatsApp } from "@/config/site";
+import { useDados } from "../Dados";
 
 type Props = {
   idBase: string; // o formulário aparece 2x (lateral e celular), então os ids precisam ser diferentes
@@ -28,6 +29,8 @@ export default function Contato({ idBase, nome, codigo, finalidade, preco, condo
   const [aba, setAba] = useState<"contato" | "visita">("contato");
   const [form, setForm] = useState({ nome: "", email: "", celular: "", data: "", periodo: "Manhã" });
   const [erro, setErro] = useState("");
+  const [enviado, setEnviado] = useState(false);
+  const { adicionarLead } = useDados();
   const set = (campo: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [campo]: campo === "celular" ? mascaraCelular(e.target.value) : e.target.value }));
 
@@ -44,6 +47,18 @@ export default function Contato({ idBase, nome, codigo, finalidade, preco, condo
       return;
     }
     setErro("");
+    // Guarda o contato no painel da corretora (/admin/contatos)
+    adicionarLead({
+      tipo: aba,
+      nome: form.nome.trim(),
+      celular: form.celular,
+      email: aba === "contato" && form.email ? form.email : undefined,
+      imovelCodigo: codigo,
+      imovelNome: nome,
+      dataVisita: aba === "visita" ? form.data : undefined,
+      periodo: aba === "visita" ? form.periodo : undefined,
+    });
+    setEnviado(true);
     const linhas =
       aba === "contato"
         ? [`Olá! Tenho interesse no imóvel "${nome}" (código ${codigo}).`, "", `Nome: ${form.nome}`, `Celular: ${form.celular}`, form.email ? `E-mail: ${form.email}` : null]
@@ -163,6 +178,11 @@ export default function Contato({ idBase, nome, codigo, finalidade, preco, condo
         )}
 
         {erro && <p className="text-[13px] text-red-600">{erro}</p>}
+        {enviado && !erro && (
+          <p className="rounded-lg bg-brand-soft px-3 py-2 text-[13px] text-brand">
+            Recebido! A Helena vai falar com você. Se o WhatsApp não abriu, toque no botão verde.
+          </p>
+        )}
 
         <div className="grid grid-cols-2 gap-3 pt-1">
           <button type="submit" className="flex items-center justify-center gap-2 rounded-lg bg-brand py-3 text-sm font-semibold text-white transition hover:bg-brand-dark">

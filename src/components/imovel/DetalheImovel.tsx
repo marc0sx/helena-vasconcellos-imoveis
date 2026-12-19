@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import {
   Bath,
   BedDouble,
@@ -20,33 +20,16 @@ import {
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
-import Galeria from "@/components/imovel/Galeria";
-import Contato from "@/components/imovel/Contato";
-import Expansivel from "@/components/imovel/Expansivel";
-import AcoesTitulo from "@/components/imovel/AcoesTitulo";
-import SecaoImoveis from "@/components/SecaoImoveis";
-import { WhatsApp } from "@/components/IconesSociais";
-import { buscarPorSlug, detalhar, semelhantes, slugImovel, textoEstagio } from "@/data/detalhes";
-import { faixa, imoveis, type Proximidade } from "@/data/imoveis";
-import { linkWhatsApp, site } from "@/config/site";
-
-type Params = { params: Promise<{ slug: string }> };
-
-export function generateStaticParams() {
-  return imoveis.map((i) => ({ slug: slugImovel(i) }));
-}
-
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { slug } = await params;
-  const base = buscarPorSlug(slug);
-  if (!base) return { title: `Imóvel não encontrado | ${site.nome}` };
-  const i = detalhar(base);
-  return {
-    title: `${i.nome} - ${i.bairro}, ${i.cidade} | ${site.nome}`,
-    description: i.descricao.split("\n\n")[0],
-    openGraph: { images: [i.imagem] },
-  };
-}
+import Galeria from "./Galeria";
+import Contato from "./Contato";
+import Expansivel from "./Expansivel";
+import AcoesTitulo from "./AcoesTitulo";
+import SecaoImoveis from "../SecaoImoveis";
+import { useDados } from "../Dados";
+import { WhatsApp } from "../IconesSociais";
+import { detalhar, linkImovel, semelhantes, textoEstagio } from "@/data/detalhes";
+import { faixa, type Proximidade } from "@/data/imoveis";
+import { linkWhatsApp } from "@/config/site";
 
 const iconeCategoria: Record<Proximidade["categoria"], LucideIcon> = {
   Gastronomia: UtensilsCrossed,
@@ -71,10 +54,10 @@ function Titulo({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-4 text-xl font-semibold tracking-tight text-ink">{children}</h2>;
 }
 
-export default async function PaginaImovel({ params }: Params) {
-  const { slug } = await params;
-  const base = buscarPorSlug(slug);
-  if (!base) notFound();
+export default function DetalheImovel({ codigo }: { codigo: string }) {
+  const { imoveis, carregado } = useDados();
+  const base = imoveis.find((x) => x.codigo === codigo.toUpperCase());
+  if (!base || base.ativo === false) return <Indisponivel carregando={!carregado} />;
   const i = detalhar(base);
 
   const enderecoCompleto = `${i.endereco} - ${i.bairro}, ${i.cidade}`;
@@ -100,8 +83,9 @@ export default async function PaginaImovel({ params }: Params) {
     iptu: i.iptu,
   };
 
-  const outrosBairros = [...new Set(imoveis.map((o) => o.bairro))].filter((b) => b !== i.bairro).slice(0, 6);
-  const outrosLancamentos = imoveis.filter((o) => o.codigo !== i.codigo && o.estagio !== "pronto").slice(0, 6);
+  const publicos = imoveis.filter((o) => o.ativo !== false);
+  const outrosBairros = [...new Set(publicos.map((o) => o.bairro))].filter((b) => b !== i.bairro).slice(0, 6);
+  const outrosLancamentos = publicos.filter((o) => o.codigo !== i.codigo && o.estagio !== "pronto").slice(0, 6);
   const q = (p: Record<string, string>) => `/imoveis?${new URLSearchParams(p).toString()}`;
 
   return (
@@ -288,7 +272,7 @@ export default async function PaginaImovel({ params }: Params) {
         </aside>
       </div>
 
-      <SecaoImoveis titulo="Você também pode gostar" imoveis={semelhantes(i)} larga />
+      <SecaoImoveis titulo="Você também pode gostar" imoveis={semelhantes(i, imoveis.filter((o) => o.ativo !== false))} larga />
 
       {/* Continue procurando */}
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
@@ -297,7 +281,7 @@ export default async function PaginaImovel({ params }: Params) {
           <ListaLinks titulo="Bairros próximos" links={outrosBairros.map((b) => ({ rotulo: `Imóveis em ${b}`, href: q({ finalidade: i.finalidade, q: b }) }))} />
           <ListaLinks
             titulo="Lançamentos"
-            links={outrosLancamentos.map((o) => ({ rotulo: o.nome, href: `/imovel/${slugImovel(o)}` }))}
+            links={outrosLancamentos.map((o) => ({ rotulo: o.nome, href: linkImovel(o) }))}
           />
           <ListaLinks
             titulo={`Mais em ${i.bairro}`}
@@ -383,5 +367,23 @@ function ListaLinks({ titulo, links }: { titulo: string; links: { rotulo: string
         ))}
       </ul>
     </div>
+  );
+}
+
+function Indisponivel({ carregando }: { carregando: boolean }) {
+  if (carregando) return <div className="min-h-[70vh]" />;
+  return (
+    <section className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-6 py-20 text-center">
+      <h1 className="text-2xl font-semibold text-ink">Este imóvel não está mais disponível</h1>
+      <p className="mt-2 text-muted">Ele pode ter sido vendido ou alugado. Veja outras opções ou fale comigo que eu encontro algo parecido.</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <Link href="/imoveis?finalidade=venda" className="rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">
+          Ver imóveis
+        </Link>
+        <a href={linkWhatsApp("Olá! Vi um imóvel no site que não está mais disponível. Tem algo parecido?")} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-brand px-6 py-3 font-semibold text-brand">
+          Falar no WhatsApp
+        </a>
+      </div>
+    </section>
   );
 }

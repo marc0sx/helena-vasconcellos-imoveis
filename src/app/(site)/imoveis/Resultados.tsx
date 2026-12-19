@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import CardImovel from "@/components/CardImovel";
 import { useFavoritos } from "@/components/Favoritos";
-import { imoveis, nomeEstagio, type Estagio } from "@/data/imoveis";
+import { nomeEstagio, type Estagio } from "@/data/imoveis";
+import { useDados } from "@/components/Dados";
 import { linkWhatsApp } from "@/config/site";
 
 const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -14,6 +15,7 @@ export default function Resultados() {
   const params = useSearchParams();
   const filtros: Record<string, string> = Object.fromEntries(params.entries());
   const { favoritos } = useFavoritos();
+  const { imoveisPublicos: imoveis } = useDados();
   const chave = JSON.stringify(filtros);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });

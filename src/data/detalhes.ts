@@ -5,7 +5,8 @@
 
 import { faixa, foto, imoveis, nomeEstagio, type Imovel, type Proximidade, type Unidade } from "./imoveis";
 
-export type ImovelDetalhado = Required<Omit<Imovel, "condominio" | "iptu" | "previsaoEntrega">> & {
+export type ImovelDetalhado = Required<Omit<Imovel, "condominio" | "iptu" | "previsaoEntrega" | "ativo">> & {
+  ativo?: boolean;
   condominio: number | null;
   iptu: number | null;
   previsaoEntrega: string | null;
@@ -27,8 +28,11 @@ export function slugImovel(i: Pick<Imovel, "nome" | "bairro" | "codigo">) {
   return `${slugify(`${i.nome} ${i.bairro}`)}-${i.codigo.toLowerCase()}`;
 }
 
-export function linkImovel(i: Pick<Imovel, "nome" | "bairro" | "codigo">) {
-  return `/imovel/${slugImovel(i)}`;
+// Imóveis de exemplo têm página própria gerada na publicação (/imovel/nome-hv1001).
+// Imóveis cadastrados depois, no painel, abrem pela página /imovel/ver?c=CÓDIGO.
+export function linkImovel(i: Pick<Imovel, "codigo">) {
+  const original = imoveis.find((x) => x.codigo === i.codigo);
+  return original ? `/imovel/${slugImovel(original)}` : `/imovel/ver?c=${encodeURIComponent(i.codigo)}`;
 }
 
 export function buscarPorSlug(slug: string) {
@@ -53,7 +57,7 @@ const cozinhas = ["1484154218962-a197022b5858", "1590725140246-20acdee442be"];
 const quartos = ["1574873215043-44119461cb3b", "1502005229762-cf1b2da7c5d6"];
 const areasDeLazer = ["1580041065738-e72023775cdc", "1599809275671-b5942cabc7a2", "1564013799919-ab600027ffc6"];
 
-const lazerApartamento = [
+export const lazerApartamento = [
   "Piscina adulto e infantil",
   "Academia",
   "Salão de festas",
@@ -67,7 +71,7 @@ const lazerApartamento = [
   "Pet place",
   "Portaria 24 horas",
 ];
-const lazerCasa = ["Piscina", "Churrasqueira", "Jardim", "Quintal", "Área gourmet", "Lavanderia", "Garagem coberta", "Sistema de segurança"];
+export const lazerCasa = ["Piscina", "Churrasqueira", "Jardim", "Quintal", "Área gourmet", "Lavanderia", "Garagem coberta", "Sistema de segurança"];
 
 // número estável a partir do código, para variar fotos e distâncias entre imóveis
 function semente(codigo: string) {
@@ -155,8 +159,8 @@ export function textoEstagio(i: Imovel) {
 }
 
 // Imóveis parecidos: mesma finalidade, priorizando o mesmo bairro e tipo
-export function semelhantes(i: Imovel, quantidade = 8) {
-  return imoveis
+export function semelhantes(i: Imovel, lista: Imovel[], quantidade = 8) {
+  return lista
     .filter((o) => o.codigo !== i.codigo && o.finalidade === i.finalidade)
     .map((o) => ({ o, pontos: (o.bairro === i.bairro ? 2 : 0) + (o.tipo === i.tipo ? 1 : 0) + (o.estagio === i.estagio ? 1 : 0) }))
     .sort((a, b) => b.pontos - a.pontos)

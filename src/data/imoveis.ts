@@ -1,5 +1,6 @@
-// Dados de EXEMPLO. Na próxima etapa estes imóveis virão do painel
-// administrativo (banco de dados). Mantenha o mesmo formato de "Imovel".
+// Imóveis de EXEMPLO da demonstração. Eles são o ponto de partida do painel:
+// o que a Helena cadastra ou altera no /admin fica salvo no navegador
+// (src/components/Dados.tsx). Com o Supabase, virão do banco de dados.
 
 export type Finalidade = "venda" | "aluguel";
 export type Estagio = "na-planta" | "em-obras" | "pronto";
@@ -22,6 +23,7 @@ export type Imovel = {
   bairro: string;
   cidade: string;
   imagem: string; // foto de capa
+  ativo?: boolean; // false = oculto do site (ex.: vendido). Padrão: publicado
 
   // Detalhes da página do imóvel. São opcionais: o que ficar vazio
   // é preenchido com textos e listas padrão (ver src/data/detalhes.ts).
@@ -171,9 +173,14 @@ export const imoveis: Imovel[] = [
   },
 ];
 
-export function porSecao(secao: Secao) {
-  return imoveis.filter((i) => i.secao === secao);
-}
+export const nomeSecao: Record<Secao, string> = {
+  "recem-lancados": "Recém-Lançados",
+  lancamentos: "Lançamentos",
+  "breves-lancamentos": "Breves Lançamentos",
+  destaques: "Prontos para morar",
+};
+
+export const tiposImovel: Imovel["tipo"][] = ["Apartamento", "Casa", "Casa em condomínio", "Cobertura", "Studio"];
 
 export function formatarPreco(i: Imovel) {
   if (i.preco == null) return null;

@@ -4,6 +4,22 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Images, MapPinned, X } from "lucide-react";
 
+const gradeMosaico: Record<number, string> = {
+  0: "grid-cols-1",
+  1: "grid-cols-1",
+  2: "grid-cols-2",
+  3: "grid-cols-4 grid-rows-2",
+  4: "grid-cols-4 grid-rows-2",
+  5: "grid-cols-4 grid-rows-2",
+};
+
+function pecaMosaico(total: number, i: number) {
+  if (total <= 2) return "";
+  if (i === 0) return "col-span-2 row-span-2";
+  if (total === 3 || (total === 4 && i === 1)) return "col-span-2";
+  return "";
+}
+
 export default function Galeria({ fotos, nome, linkMapa }: { fotos: string[]; nome: string; linkMapa: string }) {
   const [aberta, setAberta] = useState<number | null>(null);
   const [atualMobile, setAtualMobile] = useState(0);
@@ -50,14 +66,14 @@ export default function Galeria({ fotos, nome, linkMapa }: { fotos: string[]; no
         </span>
       </div>
 
-      {/* Computador: mosaico */}
-      <div className="hidden h-[440px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-2xl sm:grid">
+      {/* Computador: mosaico (se adapta a imóveis com menos de 5 fotos) */}
+      <div className={`hidden h-[440px] gap-2 overflow-hidden rounded-2xl sm:grid ${gradeMosaico[Math.min(fotos.length, 5)]}`}>
         {fotos.slice(0, 5).map((f, i) => (
           <button
             key={f + i}
             type="button"
             onClick={() => abrir(i)}
-            className={`group relative overflow-hidden bg-brand-soft ${i === 0 ? "col-span-2 row-span-2" : ""}`}
+            className={`group relative overflow-hidden bg-brand-soft ${pecaMosaico(Math.min(fotos.length, 5), i)}`}
             aria-label={`Ver foto ${i + 1} de ${fotos.length}`}
           >
             <Image

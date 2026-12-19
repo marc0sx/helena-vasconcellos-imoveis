@@ -1,5 +1,6 @@
 import Busca from "./Busca";
 import HeroFotos from "./HeroFotos";
+import { Monograma } from "./Logo";
 
 export default function Hero() {
   return (
@@ -16,7 +17,7 @@ export default function Hero() {
 
         {/* Selo */}
         <div className="absolute left-[calc(50%-58px)] top-9 hidden h-[104px] w-[104px] flex-col items-center justify-center rounded-full border-2 border-gold/70 bg-brand-dark/55 text-center text-white shadow-lg backdrop-blur-sm lg:flex">
-          <span className="text-[26px] font-semibold leading-none tracking-wider text-gold">HV</span>
+          <Monograma className="h-11 w-11 rounded-lg" />
           <span className="mt-1 text-[10px] uppercase leading-tight tracking-wider text-white/90">
             Atendimento
             <br />

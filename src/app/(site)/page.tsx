@@ -5,16 +5,15 @@ import Financiamento from "@/components/Financiamento";
 import Explore from "@/components/Explore";
 import Regioes from "@/components/Regioes";
 import Servicos from "@/components/Servicos";
-import { porSecao } from "@/data/imoveis";
+import { nomeSecao } from "@/data/imoveis";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <SecaoImoveis titulo="Recém-Lançados" imoveis={porSecao("recem-lancados")} />
-      <SecaoImoveis titulo="Lançamentos" imoveis={porSecao("lancamentos")} />
-      <SecaoImoveis titulo="Breves Lançamentos" imoveis={porSecao("breves-lancamentos")} />
-      <SecaoImoveis titulo="Prontos para morar" imoveis={porSecao("destaques")} />
+      {(["recem-lancados", "lancamentos", "breves-lancamentos", "destaques"] as const).map((secao) => (
+        <SecaoImoveis key={secao} titulo={nomeSecao[secao]} secao={secao} />
+      ))}
       <div className="mt-8 flex justify-center">
         <Link
           href="/imoveis?finalidade=venda"

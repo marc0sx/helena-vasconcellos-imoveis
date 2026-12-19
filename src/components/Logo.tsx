@@ -1,15 +1,10 @@
+import Image from "next/image";
 import { site } from "@/config/site";
+// Símbolo "HV" recortado de public/logo.png (a logo completa tem fundo preto)
+import simbolo from "@/assets/logo-simbolo.png";
 
 export function Monograma({ className = "h-10 w-10" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <rect width="48" height="48" rx="14" fill="var(--color-brand)" />
-      <path d="M10 21 24 10l14 11" fill="none" stroke="var(--color-gold)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <text x="24" y="37" textAnchor="middle" fontFamily="var(--font-outfit), sans-serif" fontWeight="600" fontSize="15" letterSpacing="1" fill="#fff">
-        HV
-      </text>
-    </svg>
-  );
+  return <Image src={simbolo} alt="" aria-hidden="true" className={`rounded-xl object-cover ${className}`} />;
 }
 
 export default function Logo({ empilhado = false }: { empilhado?: boolean }) {
